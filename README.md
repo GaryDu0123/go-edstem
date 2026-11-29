@@ -6,10 +6,11 @@ An unofficial Ed SDK for Go 1.22 and later. The package is named `edstem` and us
 
 ## Getting started
 
-From another Go module, point the `go-edstem` import at your local checkout. Adjust the path to match your machine.
+From your application's Go module, install the SDK from the private GitHub repository. Your Git credentials must have read access.
 
 ```powershell
-go mod edit '-require=go-edstem@v0.0.0' '-replace=go-edstem=E:/Project/go-edstem'
+$env:GOPRIVATE = 'github.com/GaryDu0123/go-edstem'
+go get 'github.com/GaryDu0123/go-edstem@master'
 ```
 
 Set `ED_API_TOKEN` before running the example. The default API base URL is `https://us.edstem.org/api`. For another region, set `Config.BaseURL` to the API server shown on your Ed account's API Tokens page.
@@ -25,7 +26,7 @@ import (
 	"log"
 	"os"
 
-	"go-edstem"
+	"github.com/GaryDu0123/go-edstem"
 )
 
 func main() {

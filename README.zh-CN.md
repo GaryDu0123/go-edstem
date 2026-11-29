@@ -6,10 +6,11 @@
 
 ## 快速开始
 
-在另一个 Go 模块中运行以下命令，将 `go-edstem` 指向本地源码。请将路径替换为你机器上的实际路径。
+在使用 SDK 的 Go 项目目录中运行以下命令，从私有 GitHub 仓库安装。请使用有仓库读取权限的 Git 凭据。
 
 ```powershell
-go mod edit '-require=go-edstem@v0.0.0' '-replace=go-edstem=E:/Project/go-edstem'
+$env:GOPRIVATE = 'github.com/GaryDu0123/go-edstem'
+go get 'github.com/GaryDu0123/go-edstem@master'
 ```
 
 运行示例前设置环境变量 `ED_API_TOKEN`。默认 API 地址为 `https://us.edstem.org/api`。其他地区可将 Ed 账户 API Tokens 页面列出的服务器地址填入 `Config.BaseURL`。
@@ -25,7 +26,7 @@ import (
 	"log"
 	"os"
 
-	"go-edstem"
+	"github.com/GaryDu0123/go-edstem"
 )
 
 func main() {
