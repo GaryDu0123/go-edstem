@@ -2,20 +2,17 @@
 
 English · [简体中文](README.zh-CN.md)
 
-An unofficial Ed SDK for Go 1.22 and later. The package is named `edstem` and uses only the Go standard library.
+An unofficial Ed API client for Go 1.22+. Uses only the standard library.
 
-## Getting started
+## Install
 
-From your application's Go module, install the SDK from the private GitHub repository. Your Git credentials must have read access.
-
-```powershell
-$env:GOPRIVATE = 'github.com/GaryDu0123/go-edstem'
-go get 'github.com/GaryDu0123/go-edstem@master'
+```sh
+go get github.com/GaryDu0123/go-edstem
 ```
 
-Set `ED_API_TOKEN` before running the example. The default API base URL is `https://us.edstem.org/api`. For another region, set `Config.BaseURL` to the API server shown on your Ed account's API Tokens page.
+## Quick start
 
-The example prints your enrolled courses and the announcements on the first page of each course's discussion threads.
+Set `ED_API_TOKEN` to your personal Ed API token. This example lists the courses you are enrolled in.
 
 ```go
 package main
@@ -35,64 +32,53 @@ func main() {
 		log.Fatal(err)
 	}
 
-	ctx := context.Background()
-	account, err := client.Me(ctx)
+	account, err := client.Me(context.Background())
 	if err != nil {
 		log.Fatal(err)
 	}
 
 	for _, enrollment := range account.Courses {
-		course := enrollment.Course
-		fmt.Println(course.Code, course.Name)
-
-		threads, err := client.ListThreads(ctx, course.ID, edstem.ThreadListOptions{
-			Limit: 30,
-			Sort:  "new",
-		})
-		if err != nil {
-			log.Fatal(err)
-		}
-		for _, thread := range threads {
-			if thread.Type == "announcement" {
-				fmt.Println(thread.ID, thread.Title, thread.CreatedAt)
-			}
-		}
+		fmt.Println(enrollment.Course.ID, enrollment.Course.Code, enrollment.Course.Name)
 	}
 }
 ```
 
+The default API server is `https://us.edstem.org/api`. Set `edstem.Config.BaseURL` to the server shown on your Ed API Tokens page when using another region.
+
 ## API reference
+
+`ctx` is a `context.Context`. For thread actions, pass `true` to enable the action or `false` to undo it.
 
 ### Account and courses
 
-| Method | Description |
+| Example call | Description |
 | --- | --- |
-| `Me` | Read the authenticated user, course enrollments, and roles. |
+| `client.Me(ctx)` | Read the authenticated user, course enrollments, and roles. |
 
 ### User activity
 
-| Method | Description |
+| Example call | Description |
 | --- | --- |
-| `ListUserActivity` | List posts, answers, and comments by user ID. Supports course and activity filters and up to 50 results per page. Use `Value.Type` to distinguish answers from comments. |
+| `client.ListUserActivity(ctx, userID, edstem.UserActivityOptions{Limit: 20})` | List posts, answers, and comments by user ID. Supports course and activity filters and up to 50 results per page. Use `Value.Type` to distinguish answers from comments. |
 
 ### Reading discussion threads
 
-| Method | Description |
+| Example call | Description |
 | --- | --- |
-| `ListThreads` | List course threads using `Limit`, `Offset`, and `Sort`. Advance the offset by the number of results returned and stop at an empty page. |
-| `GetThread` | Read a thread, its answers, and nested comments by global thread ID. |
-| `GetThreadByNumber` | Read a thread, its answers, and nested comments by course ID and the displayed `#number`. |
-| `GetThreadDetails` | Read a thread and its participant profiles by global thread ID. |
-| `GetThreadDetailsByNumber` | Read a thread and its participant profiles by course ID and displayed `#number`. |
+| `client.ListThreads(ctx, courseID, edstem.ThreadListOptions{Limit: 20, Sort: "new"})` | List course threads using `Limit`, `Offset`, and `Sort`. Advance the offset by the number of results returned and stop at an empty page. |
+| `client.GetThread(ctx, threadID)` | Read a thread, its answers, and nested comments by global thread ID. |
+| `client.GetThreadByNumber(ctx, courseID, number)` | Read a thread, its answers, and nested comments by course ID and the displayed `#number`. |
+| `client.GetThreadDetails(ctx, threadID)` | Read a thread and its participant profiles by global thread ID. |
+| `client.GetThreadDetailsByNumber(ctx, courseID, number)` | Read a thread and its participant profiles by course ID and displayed `#number`. |
 
 ### Writing discussion threads
 
-| Method | Description |
+| Example call | Description |
 | --- | --- |
-| `CreateThread` | Create a thread in a course. Supply the body as Ed XML. |
-| `UpdateThread` | Update a thread by global ID. A patch sends only non-nil fields, including pointers to `false` or an empty string. |
+| `client.CreateThread(ctx, courseID, input)` | Create a thread in a course. Supply the body as Ed XML. |
+| `client.UpdateThread(ctx, threadID, patch)` | Update a thread by global ID. A patch sends only non-nil fields, including pointers to `false` or an empty string. |
 
-Example Ed XML body
+Pass an `edstem.NewThread` as `input` and an `edstem.ThreadPatch` as `patch`. The `Content` field uses Ed XML.
 
 ```xml
 <document version="2.0"><paragraph>Hello</paragraph></document>
@@ -100,53 +86,27 @@ Example Ed XML body
 
 ### Discussion thread actions
 
-| Method | Description |
+| Example call | Description |
 | --- | --- |
-| `SetThreadLocked` | Lock or unlock a thread by global ID. |
-| `SetThreadPinned` | Pin or unpin a thread by global ID. |
-| `SetThreadEndorsed` | Endorse a thread or remove its endorsement by global ID. |
-| `SetThreadStarred` | Add or remove the authenticated user's star on a thread by global ID. |
+| `client.SetThreadLocked(ctx, threadID, true)` | Lock or unlock a thread by global ID. |
+| `client.SetThreadPinned(ctx, threadID, true)` | Pin or unpin a thread by global ID. |
+| `client.SetThreadEndorsed(ctx, threadID, true)` | Endorse a thread or remove its endorsement by global ID. |
+| `client.SetThreadStarred(ctx, threadID, true)` | Add or remove the authenticated user's star on a thread by global ID. |
 
 ### Lessons (experimental)
 
-| Method | Description |
+| Example call | Description |
 | --- | --- |
-| `ListLessons` | List lessons for a course. |
-| `GetLesson` | Read lesson details and available slide metadata. `DueAt` is nil when the server supplies no deadline. |
+| `client.ListLessons(ctx, courseID)` | List lessons for a course. |
+| `client.GetLesson(ctx, lessonID)` | Read lesson details and available slide metadata. `DueAt` is nil when the server supplies no deadline. |
 
 ### Files
 
-| Method | Description |
+| Example call | Description |
 | --- | --- |
-| `UploadFile` | Upload a file from an `io.Reader` with a filename and MIME type. The SDK buffers the file in memory. |
-| `UploadFileFromURL` | Ask Ed to import a file from an HTTP or HTTPS URL and return the file metadata. |
+| `client.UploadFile(ctx, filename, mediaType, reader)` | Upload a file from an `io.Reader` with a filename and MIME type. The SDK buffers the file in memory. |
+| `client.UploadFileFromURL(ctx, sourceURL)` | Ask Ed to import a file from an HTTP or HTTPS URL and return the file metadata. |
 
-## Client behavior
+Run `go test ./...` to test with simulated HTTP responses.
 
-Every method accepts a `context.Context`. The default HTTP client has a 30-second timeout. Set `Config.HTTPClient` to customize the transport or timeout.
-
-A non-2xx response returns an `*edstem.APIError`. Use `errors.As` to inspect `StatusCode`, `Body`, and `RetryAfter`. The SDK does not automatically retry writes. Timestamps retain the offset reported by Ed. A discussion thread's `CreatedAt` records when it was posted, and a lesson's `DueAt` records its deadline.
-
-## Live smoke test
-
-From the SDK checkout, set `ED_API_TOKEN` and run the program below. It uses the US server unless `ED_API_BASE_URL` specifies a different API server.
-
-```powershell
-go run ./cmd/edstem-smoke
-go run ./cmd/edstem-smoke -course 12345 -limit 5
-go run ./cmd/edstem-smoke -course 12345 -lessons
-```
-
-The first command lists your courses. Use a course ID from that output in the next commands. Run `go run ./cmd/edstem-smoke -h` for options to read a specific thread or lesson and list your activity. The program makes only read requests.
-
-## Testing
-
-Run `go test ./...` and `go vet ./...`. Tests use simulated HTTP responses. Endpoint availability depends on the Ed deployment, course features, and account permissions.
-
-## References
-
-- [edapi HTTP documentation](https://github.com/smartspot2/edapi/blob/master/docs/api_docs.md)
-- [edstem Rust client](https://docs.rs/edstem/latest/edstem/)
-- [hschafer/edstem](https://github.com/hschafer/edstem)
-- [edapi-fork](https://pypi.org/project/edapi-fork/)
-- [edstem-api](https://pypi.org/project/edstem-api/)
+[Ed API reference used by this project](https://github.com/smartspot2/edapi/blob/master/docs/api_docs.md)
