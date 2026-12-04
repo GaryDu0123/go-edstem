@@ -109,4 +109,11 @@ func main() {
 
 运行 `go test ./...` 可用模拟 HTTP 响应测试。
 
-[本项目参考的 Ed API 文档](https://github.com/smartspot2/edapi/blob/master/docs/api_docs.md)
+
+## 参考资料
+
+- [edapi HTTP documentation](https://github.com/smartspot2/edapi/blob/master/docs/api_docs.md)
+- [edstem Rust client](https://docs.rs/edstem/latest/edstem/)
+- [hschafer/edstem](https://github.com/hschafer/edstem)
+- [edapi-fork](https://pypi.org/project/edapi-fork/)
+- [edstem-api](https://pypi.org/project/edstem-api/)

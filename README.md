@@ -109,4 +109,10 @@ Pass an `edstem.NewThread` as `input` and an `edstem.ThreadPatch` as `patch`. Th
 
 Run `go test ./...` to test with simulated HTTP responses.
 
-[Ed API reference used by this project](https://github.com/smartspot2/edapi/blob/master/docs/api_docs.md)
+## References
+
+- [edapi HTTP documentation](https://github.com/smartspot2/edapi/blob/master/docs/api_docs.md)
+- [edstem Rust client](https://docs.rs/edstem/latest/edstem/)
+- [hschafer/edstem](https://github.com/hschafer/edstem)
+- [edapi-fork](https://pypi.org/project/edapi-fork/)
+- [edstem-api](https://pypi.org/project/edstem-api/)
