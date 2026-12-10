@@ -184,3 +184,69 @@ func TestErrors(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestLessonProgressFields(t *testing.T) {
+	c := serve(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.RequestURI() != "/api/courses/9/lessons" {
+			t.Error(r.URL)
+			http.NotFound(w, r)
+			return
+		}
+		fmt.Fprint(w, `{"lessons":[
+			{"id":1,"type":"general","kind":"attempt","state":"active","status":"completed",
+			 "is_hidden":false,"is_unlisted":false,"late_submissions":true,
+			 "available_at":"2026-03-01T00:00:00Z","due_at":"2026-03-08T12:59:00Z","locked_at":null,
+			 "effective_available_at":"2026-03-01T00:00:00Z","effective_due_at":"2026-03-10T12:59:00Z",
+			 "effective_locked_at":"2026-03-15T12:59:00Z","submitted_at":"2026-03-07T09:30:00Z",
+			 "slides":[{"id":7,"type":"code","status":"completed"}]},
+			{"id":2,"type":"python","kind":"content","state":"scheduled","status":"unattempted",
+			 "is_hidden":true,"is_unlisted":true,"late_submissions":false,
+			 "due_at":null,"effective_due_at":null,"submitted_at":null,"slides":[]}
+		],"modules":[]}`)
+	})
+	lessons, err := c.ListLessons(context.Background(), 9)
+	if err != nil || len(lessons) != 2 {
+		t.Fatal(lessons, err)
+	}
+	at := func(value string) time.Time {
+		parsed, err := time.Parse(time.RFC3339, value)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return parsed
+	}
+	same := func(name string, got *time.Time, want string) {
+		t.Helper()
+		if want == "" {
+			if got != nil {
+				t.Errorf("%s = %v, want nil", name, got)
+			}
+			return
+		}
+		if got == nil || !got.Equal(at(want)) {
+			t.Errorf("%s = %v, want %s", name, got, want)
+		}
+	}
+	attempt, content := lessons[0], lessons[1]
+	if attempt.Kind != "attempt" || attempt.State != "active" || attempt.Status != "completed" ||
+		attempt.IsHidden || attempt.IsUnlisted || !attempt.LateSubmissions || attempt.Type != "general" {
+		t.Errorf("unexpected attempt lesson flags: %+v", attempt)
+	}
+	same("AvailableAt", attempt.AvailableAt, "2026-03-01T00:00:00Z")
+	same("DueAt", attempt.DueAt, "2026-03-08T12:59:00Z")
+	same("LockedAt", attempt.LockedAt, "")
+	same("EffectiveAvailableAt", attempt.EffectiveAvailableAt, "2026-03-01T00:00:00Z")
+	same("EffectiveDueAt", attempt.EffectiveDueAt, "2026-03-10T12:59:00Z")
+	same("EffectiveLockedAt", attempt.EffectiveLockedAt, "2026-03-15T12:59:00Z")
+	same("SubmittedAt", attempt.SubmittedAt, "2026-03-07T09:30:00Z")
+	if len(attempt.Slides) != 1 || attempt.Slides[0].Type != "code" || attempt.Slides[0].Status != "completed" {
+		t.Errorf("unexpected slides: %+v", attempt.Slides)
+	}
+	if content.Kind != "content" || content.State != "scheduled" || content.Status != "unattempted" ||
+		!content.IsHidden || !content.IsUnlisted || content.LateSubmissions {
+		t.Errorf("unexpected content lesson flags: %+v", content)
+	}
+	same("content DueAt", content.DueAt, "")
+	same("content EffectiveDueAt", content.EffectiveDueAt, "")
+	same("content SubmittedAt", content.SubmittedAt, "")
+}

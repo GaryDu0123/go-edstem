@@ -97,7 +97,7 @@ func main() {
 
 | 调用示例 | 用途 |
 | --- | --- |
-| `client.ListLessons(ctx, courseID)` | 读取课程的课节列表。 |
+| `client.ListLessons(ctx, courseID)` | 读取课程的课节列表，包含当前用户的进度：`Kind`（`content` 或 `attempt`）、`Status`（`unattempted`、`attempted` 或 `completed`）、`SubmittedAt`、可见性标志，以及课程统一日期和 `Effective*` 日期（后者包含该用户的个别调整，例如延期）。 |
 | `client.GetLesson(ctx, lessonID)` | 读取课节详情和可用的幻灯片元数据。服务器未提供截止时间时，`DueAt` 为 `nil`。 |
 
 ### 文件
