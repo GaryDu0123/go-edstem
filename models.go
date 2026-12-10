@@ -99,6 +99,19 @@ type Lesson struct {
 	Slides               []Slide    `json:"slides"`
 }
 
+// LessonModule is a group of lessons as staff arrange them, such as "Week 3".
+type LessonModule struct {
+	ID       int64  `json:"id"`
+	CourseID int64  `json:"course_id"`
+	Name     string `json:"name"`
+}
+
+// LessonList is a course's lessons and the modules they belong to.
+type LessonList struct {
+	Lessons []Lesson       `json:"lessons"`
+	Modules []LessonModule `json:"modules"`
+}
+
 type Slide struct {
 	ID    int64  `json:"id"`
 	Title string `json:"title"`
