@@ -98,6 +98,7 @@ Pass an `edstem.NewThread` as `input` and an `edstem.ThreadPatch` as `patch`. Th
 | Example call | Description |
 | --- | --- |
 | `client.ListLessons(ctx, courseID)` | List lessons for a course with the authenticated user's progress: `Kind` (`content` or `attempt`), `Status` (`unattempted`, `attempted` or `completed`), `SubmittedAt`, visibility flags, and course-wide and `Effective*` dates (the latter include the user's overrides, such as extensions). |
+| `client.ListLessonsWithModules(ctx, courseID)` | Like `ListLessons`, and also returns the course's lesson modules (`ID`, `Name`), which each lesson's `ModuleID` refers to. |
 | `client.GetLesson(ctx, lessonID)` | Read lesson details and available slide metadata. `DueAt` is nil when the server supplies no deadline. |
 
 ### Files

@@ -201,12 +201,22 @@ func TestLessonProgressFields(t *testing.T) {
 			 "slides":[{"id":7,"type":"code","status":"completed"}]},
 			{"id":2,"type":"python","kind":"content","state":"scheduled","status":"unattempted",
 			 "is_hidden":true,"is_unlisted":true,"late_submissions":false,
-			 "due_at":null,"effective_due_at":null,"submitted_at":null,"slides":[]}
-		],"modules":[]}`)
+			 "due_at":null,"effective_due_at":null,"submitted_at":null,"slides":[],"module_id":4}
+		],"modules":[{"id":4,"course_id":9,"name":"Week 1","user_id":3}]}`)
 	})
 	lessons, err := c.ListLessons(context.Background(), 9)
 	if err != nil || len(lessons) != 2 {
 		t.Fatal(lessons, err)
+	}
+	list, err := c.ListLessonsWithModules(context.Background(), 9)
+	if err != nil || len(list.Lessons) != 2 || len(list.Modules) != 1 {
+		t.Fatal(list, err)
+	}
+	if module := list.Modules[0]; module.ID != 4 || module.CourseID != 9 || module.Name != "Week 1" {
+		t.Errorf("unexpected module: %+v", module)
+	}
+	if id := list.Lessons[1].ModuleID; id == nil || *id != 4 || list.Lessons[0].ModuleID != nil {
+		t.Errorf("unexpected lesson module IDs: %v, %v", list.Lessons[0].ModuleID, id)
 	}
 	at := func(value string) time.Time {
 		parsed, err := time.Parse(time.RFC3339, value)
